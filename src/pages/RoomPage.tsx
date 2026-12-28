@@ -58,7 +58,7 @@ export function RoomPage() {
   const [memberModalOpen, setMemberModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<RoomMember | null>(null);
   const [expandedExpenses, setExpandedExpenses] = useState<Record<number, boolean>>({});
-  const [expandedMemberId, setExpandedMemberId] = useState<number | null>(null);
+  const [viewingMemberId, setViewingMemberId] = useState<number | null>(null);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [viewingReceipt, setViewingReceipt] = useState<{ title: string; image: string } | null>(null);
   const [confirmState, setConfirmState] = useState<{
@@ -642,15 +642,12 @@ export function RoomPage() {
                                           )}
                                         </div>
                                         <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px]">
-                                          {isAll ? (
-                                            <span className="text-slate-400">전원 ({pIds.length}명)</span>
-                                          ) : excludedNames.length <= 2 ? (
+                                          <span className="text-zinc-500">
+                                            {pIds.map((id) => memberNameMap.get(id) || '?').join(' · ')}
+                                          </span>
+                                          {!isAll && excludedNames.length <= 2 && (
                                             <span className="font-medium text-rose-500">
-                                              {excludedNames.join(', ')} 제외 · {pIds.length}명
-                                            </span>
-                                          ) : (
-                                            <span className="font-medium text-slate-600">
-                                              {pIds.map((id) => memberNameMap.get(id) || '?').join(', ')}
+                                              ({excludedNames.join(', ')} 제외)
                                             </span>
                                           )}
                                         </div>
@@ -923,15 +920,15 @@ export function RoomPage() {
               </div>
             </Card>
 
-            {/* Per-member Breakdown (Clickable Personal Receipt Accordion) */}
-            <Card className="p-5 space-y-3 border-slate-200/80">
+            {/* Per-member Breakdown (Opens Clean Modal — Zero Scroll Jump!) */}
+            <Card className="p-5 space-y-3 border-zinc-200/80">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xs font-bold text-slate-800">참여자별 정산 계산서</h3>
-                  <p className="text-[11px] text-slate-400">이름을 눌러 차수별 계산 근거를 확인하세요</p>
+                  <h3 className="text-xs font-bold text-zinc-800">참여자별 정산 계산서</h3>
+                  <p className="text-[11px] text-zinc-400">이름을 눌러 차수별 계산 근거를 확인하세요</p>
                 </div>
                 {room.roundingUnit > 1 && (
-                  <span className="text-[11px] text-slate-400">{room.roundingUnit}원 절삭</span>
+                  <span className="text-[11px] text-zinc-400">{room.roundingUnit}원 절삭</span>
                 )}
               </div>
               <div className="space-y-2">
@@ -942,125 +939,41 @@ export function RoomPage() {
                     return acc;
                   }, 0);
                   const displayNet = room.roundingUnit > 1 ? roundedNet : b.netAmount;
-                  const isOpen = expandedMemberId === b.memberId;
-
-                  const chronological = [...room.expenses].sort((a, bExp) => {
-                    const ta = new Date(a.spentAt).getTime();
-                    const tb = new Date(bExp.spentAt).getTime();
-                    return ta !== tb ? ta - tb : a.id - bExp.id;
-                  });
 
                   return (
-                    <div
+                    <button
                       key={b.memberId}
-                      className="overflow-hidden rounded-xl border border-slate-100 bg-slate-50/80 transition-all"
+                      type="button"
+                      onClick={() => setViewingMemberId(b.memberId)}
+                      className="flex w-full items-center justify-between rounded-xl border border-zinc-100 bg-zinc-50/80 px-3 py-2.5 text-left hover:border-zinc-200 hover:bg-zinc-100/70 transition-colors cursor-pointer focus:outline-none"
                     >
-                      <button
-                        type="button"
-                        onClick={() => setExpandedMemberId(isOpen ? null : b.memberId)}
-                        className="flex w-full items-center justify-between px-3 py-2.5 text-left hover:bg-slate-100/70 transition-colors cursor-pointer focus:outline-none"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700">
-                            {b.memberName.slice(0, 1)}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1 text-xs font-bold text-slate-900">
-                              <span>{b.memberName}</span>
-                              {isOpen ? (
-                                <ChevronUp className="h-3 w-3 text-slate-400" />
-                              ) : (
-                                <ChevronDown className="h-3 w-3 text-slate-400" />
-                              )}
-                            </div>
-                            <div className="text-[11px] text-slate-400 tabular-nums">
-                              결제 {formatKrw(b.paidAmount)} · 부담 {formatKrw(b.owedAmount)}
-                            </div>
-                          </div>
-                        </div>
-                        <span
-                          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
-                            displayNet > 0
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : displayNet < 0
-                                ? 'bg-rose-50 text-rose-600'
-                                : 'bg-slate-100 text-slate-400'
-                          }`}
-                        >
-                          {displayNet > 0
-                            ? `+${formatKrw(displayNet)} 받음`
-                            : displayNet < 0
-                              ? `${formatKrw(Math.abs(displayNet))} 보냄`
-                              : '0원'}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white border border-zinc-200 text-xs font-bold text-zinc-700">
+                          {b.memberName.slice(0, 1)}
                         </span>
-                      </button>
-
-                      {isOpen && (
-                        <div className="border-t border-slate-200/70 bg-white px-3.5 py-3 space-y-2 text-xs">
-                          <div className="space-y-1.5">
-                            {chronological.map((exp, idx) => {
-                              const owedMap = calculatePerMemberOwed(exp.items, room.members);
-                              const myOwed = owedMap.get(b.memberId) ?? 0;
-                              const isMyPay = exp.payerMemberId === b.memberId;
-                              return (
-                                <div key={exp.id} className="flex items-center justify-between gap-2 text-[11px]">
-                                  <div className="flex items-center gap-1.5 min-w-0">
-                                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 shrink-0">
-                                      {idx + 1}차
-                                    </span>
-                                    <span className="truncate font-medium text-slate-700">{exp.title}</span>
-                                    {isMyPay && (
-                                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 shrink-0">
-                                        직접 결제
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="text-right tabular-nums shrink-0">
-                                    <span className="text-slate-600">부담 {formatKrw(myOwed)}</span>
-                                    {isMyPay && (
-                                      <span className="ml-1.5 font-semibold text-emerald-600">
-                                        (결제 -{formatKrw(exp.krwAmount)})
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-
-                          <div className="border-t border-dashed border-slate-200 pt-2 space-y-1 text-[11px] tabular-nums">
-                            <div className="flex justify-between text-slate-500">
-                              <span>전체 부담액 합계</span>
-                              <span className="font-semibold text-slate-800">{formatKrw(b.owedAmount)}</span>
-                            </div>
-                            <div className="flex justify-between text-slate-500">
-                              <span>먼저 결제한 금액 (자동 상계)</span>
-                              <span className="font-semibold text-emerald-600">-{formatKrw(b.paidAmount)}</span>
-                            </div>
-                            <div className="flex justify-between pt-1 border-t border-slate-100 text-xs font-bold">
-                              <span className="text-slate-900">
-                                최종 정산 {room.roundingUnit > 1 ? `(${room.roundingUnit}원 절삭)` : ''}
-                              </span>
-                              <span
-                                className={
-                                  displayNet > 0
-                                    ? 'text-emerald-600'
-                                    : displayNet < 0
-                                      ? 'text-rose-600'
-                                      : 'text-slate-500'
-                                }
-                              >
-                                {displayNet > 0
-                                  ? `+${formatKrw(displayNet)} 받음`
-                                  : displayNet < 0
-                                    ? `${formatKrw(Math.abs(displayNet))} 보냄`
-                                    : '0원'}
-                              </span>
-                            </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-zinc-900">{b.memberName}</div>
+                          <div className="text-[11px] text-zinc-400 tabular-nums">
+                            결제 {formatKrw(b.paidAmount)} · 부담 {formatKrw(b.owedAmount)}
                           </div>
                         </div>
-                      )}
-                    </div>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                          displayNet > 0
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : displayNet < 0
+                              ? 'bg-rose-50 text-rose-600'
+                              : 'bg-zinc-100 text-zinc-400'
+                        }`}
+                      >
+                        {displayNet > 0
+                          ? `+${formatKrw(displayNet)} 받음`
+                          : displayNet < 0
+                            ? `${formatKrw(Math.abs(displayNet))} 보냄`
+                            : '0원'}
+                      </span>
+                    </button>
                   );
                 })}
               </div>
@@ -1189,6 +1102,99 @@ export function RoomPage() {
         editingMember={editingMember}
         onSuccess={updateRoomCache}
       />
+
+      <Modal
+        open={viewingMemberId !== null}
+        onClose={() => setViewingMemberId(null)}
+        title={
+          viewingMemberId !== null
+            ? `${memberNameMap.get(viewingMemberId) || ''}님 정산 계산서`
+            : '정산 계산서'
+        }
+        description="차수별 부담액과 먼저 결제한 금액이 자동으로 상계된 상세 내역이에요."
+        maxWidth="max-w-md"
+      >
+        {(() => {
+          const b = room.settlement.balances.find((x) => x.memberId === viewingMemberId);
+          if (!b) return null;
+          const roundedNet = room.settlement.transfers.reduce((acc, t) => {
+            if (t.toMemberId === b.memberId) return acc + t.roundedAmount;
+            if (t.fromMemberId === b.memberId) return acc - t.roundedAmount;
+            return acc;
+          }, 0);
+          const displayNet = room.roundingUnit > 1 ? roundedNet : b.netAmount;
+          const chronological = [...room.expenses].sort((a, bExp) => {
+            const ta = new Date(a.spentAt).getTime();
+            const tb = new Date(bExp.spentAt).getTime();
+            return ta !== tb ? ta - tb : a.id - bExp.id;
+          });
+          return (
+            <div className="space-y-4">
+              <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200/80 bg-white overflow-hidden">
+                {chronological.map((exp, idx) => {
+                  const owedMap = calculatePerMemberOwed(exp.items, room.members);
+                  const myOwed = owedMap.get(b.memberId) ?? 0;
+                  const isMyPay = exp.payerMemberId === b.memberId;
+                  return (
+                    <div key={exp.id} className="flex items-center justify-between gap-2 px-3.5 py-3 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="rounded-md bg-zinc-900 px-1.5 py-0.5 text-[10px] font-bold text-white shrink-0">
+                          {idx + 1}차
+                        </span>
+                        <span className="truncate font-semibold text-zinc-800">{exp.title}</span>
+                        {isMyPay && (
+                          <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 shrink-0">
+                            직접 결제
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-right tabular-nums shrink-0">
+                        <div className="font-semibold text-zinc-900">부담 {formatKrw(myOwed)}</div>
+                        {isMyPay && (
+                          <div className="text-[11px] font-medium text-emerald-600">
+                            결제 -{formatKrw(exp.krwAmount)}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-xl bg-zinc-50 p-4 space-y-2 text-xs tabular-nums">
+                <div className="flex justify-between text-zinc-500">
+                  <span>전체 부담액 합계</span>
+                  <span className="font-semibold text-zinc-800">{formatKrw(b.owedAmount)}</span>
+                </div>
+                <div className="flex justify-between text-zinc-500">
+                  <span>먼저 결제한 금액 (자동 상계)</span>
+                  <span className="font-semibold text-emerald-600">-{formatKrw(b.paidAmount)}</span>
+                </div>
+                <div className="flex justify-between pt-2.5 border-t border-zinc-200 text-sm font-bold">
+                  <span className="text-zinc-950">
+                    최종 정산 {room.roundingUnit > 1 ? `(${room.roundingUnit}원 절삭)` : ''}
+                  </span>
+                  <span
+                    className={
+                      displayNet > 0
+                        ? 'text-emerald-600'
+                        : displayNet < 0
+                          ? 'text-rose-600'
+                          : 'text-zinc-500'
+                    }
+                  >
+                    {displayNet > 0
+                      ? `+${formatKrw(displayNet)} 받음`
+                      : displayNet < 0
+                        ? `${formatKrw(Math.abs(displayNet))} 보냄`
+                        : '0원'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
 
       <Modal
         open={Boolean(viewingReceipt)}
