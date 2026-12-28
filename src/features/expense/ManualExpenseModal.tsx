@@ -302,7 +302,7 @@ export function ManualExpenseModal({
             <input
               type="text"
               className="h-7 flex-1 bg-transparent text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
-              placeholder='AI로 한 번에 수정 (예: "수경이는 소롱포 빼줘", "결제자 태완으로")'
+              placeholder='AI로 한 번에 수정 (예: "멤버B이는 소롱포 빼줘", "결제자 멤버A으로")'
               value={aiInstruction}
               onChange={(e) => setAiInstruction(e.target.value)}
               onKeyDown={(e) => {
@@ -585,7 +585,7 @@ export function ManualExpenseModal({
 
         <div>
           <label className="mb-1.5 block text-xs font-medium text-zinc-500">메모 (선택)</label>
-          <Input placeholder="예: 2차부터 민수 합류" value={memo} onChange={(e) => setMemo(e.target.value)} />
+          <Input placeholder="예: 2차부터 멤버C 합류" value={memo} onChange={(e) => setMemo(e.target.value)} />
         </div>
       </div>
     </Modal>

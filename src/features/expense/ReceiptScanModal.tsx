@@ -240,7 +240,7 @@ export function ReceiptScanModal({
                 AI에게 전달할 메모 (선택)
               </label>
               <Input
-                placeholder="예: 태완 결제, 수경이는 술 안 마심"
+                placeholder="예: 멤버A 결제, 멤버B이는 술 안 마심"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />
@@ -272,7 +272,7 @@ export function ReceiptScanModal({
               <input
                 type="text"
                 className="h-7 flex-1 bg-transparent text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
-                placeholder='말로 바로 수정 (예: "수경이는 소롱포랑 술 빼줘", "결제자 민수로")'
+                placeholder='말로 바로 수정 (예: "멤버B이는 소롱포랑 술 빼줘", "결제자 멤버C로")'
                 value={aiInstruction}
                 onChange={(e) => setAiInstruction(e.target.value)}
                 onKeyDown={(e) => {

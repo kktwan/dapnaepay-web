@@ -43,11 +43,11 @@ export function HomePage() {
 
   const [roomName, setRoomName] = useState('');
   const [memberInput, setMemberInput] = useState('');
-  const [members, setMembers] = useState<string[]>(() => (user?.nickname ? [user.nickname] : ['태완', '수경']));
+  const [members, setMembers] = useState<string[]>(() => (user?.nickname ? [user.nickname] : ['멤버A', '멤버B']));
   const [roundingUnit, setRoundingUnit] = useState<number>(100);
   const [hostBank, setHostBank] = useState(user?.defaultBankName || '');
   const [hostAccount, setHostAccount] = useState(user?.defaultAccountNumber || '');
-  const [devNickname, setDevNickname] = useState('태완');
+  const [devNickname, setDevNickname] = useState('멤버A');
   const [loggingIn, setLoggingIn] = useState(false);
   const [creating, setCreating] = useState(false);
   const [creatingSample, setCreatingSample] = useState(false);
@@ -97,7 +97,7 @@ export function HomePage() {
     e.preventDefault();
     setLoggingIn(true);
     try {
-      const res = await authApi.devLogin(devNickname.trim() || '태완');
+      const res = await authApi.devLogin(devNickname.trim() || '멤버A');
       setStoredAuth(res.accessToken, res.user);
       setUser(res.user);
       setHostBank(res.user.defaultBankName || '');
@@ -297,7 +297,7 @@ export function HomePage() {
                 <div>
                   <div className="text-sm font-semibold text-slate-900">자연어 한 줄 등록 · 수정</div>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    “수경이는 소롱포랑 술 빼줘” 말로 입력하면 복잡한 차등 정산도 바로 반영됩니다.
+                    “멤버B이는 소롱포랑 술 빼줘” 말로 입력하면 복잡한 차등 정산도 바로 반영됩니다.
                   </p>
                 </div>
               </div>
@@ -354,7 +354,7 @@ export function HomePage() {
 
                 <form onSubmit={handleQuickDevLogin} className="flex gap-2">
                   <Input
-                    placeholder="방장 닉네임 (예: 태완)"
+                    placeholder="방장 닉네임 (예: 멤버A)"
                     value={devNickname}
                     onChange={(e) => setDevNickname(e.target.value)}
                   />
@@ -587,7 +587,7 @@ export function HomePage() {
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">이름</label>
             <Input
-              placeholder="예: 태완"
+              placeholder="예: 멤버A"
               value={editNickname}
               onChange={(e) => setEditNickname(e.target.value)}
               required

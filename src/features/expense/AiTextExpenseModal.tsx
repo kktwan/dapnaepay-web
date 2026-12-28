@@ -10,8 +10,8 @@ import {
 } from '@/features/api/client';
 
 const SAMPLE_PROMPTS = [
-  '1차 삼겹살 148,000원 태완 결제인데 수경이는 술 25,000원 빼줘. 2차 노래방 6만원 민수 결제인데 지훈이는 1차만 하고 갔어.',
-  '카페 24,000원 수경 결제 전원 N빵, 택시비 18,000원 태완 결제 (태완, 민수만 탑승)',
+  '1차 삼겹살 148,000원 멤버A 결제인데 멤버B이는 술 25,000원 빼줘. 2차 노래방 6만원 멤버C 결제인데 멤버D이는 1차만 하고 갔어.',
+  '카페 24,000원 멤버B 결제 전원 N빵, 택시비 18,000원 멤버A 결제 (멤버A, 멤버C만 탑승)',
 ];
 
 export function AiTextExpenseModal({
@@ -124,7 +124,7 @@ export function AiTextExpenseModal({
             <div>
               <Textarea
                 rows={4}
-                placeholder="예: 1차 삼겹살 148,000원 태완 결제인데 수경이는 술 25,000원 빼줘. 2차 노래방 6만원 민수 결제인데 지훈이는 1차만 하고 갔어."
+                placeholder="예: 1차 삼겹살 148,000원 멤버A 결제인데 멤버B이는 술 25,000원 빼줘. 2차 노래방 6만원 멤버C 결제인데 멤버D이는 1차만 하고 갔어."
                 value={text}
                 onChange={(e) => setText(e.target.value)}
               />

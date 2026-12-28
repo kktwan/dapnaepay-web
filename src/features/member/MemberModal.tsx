@@ -100,12 +100,12 @@ export function MemberModal({
         <div className="grid grid-cols-2 gap-2.5">
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">이름</label>
-            <Input placeholder="예: 태완" value={name} onChange={(e) => setName(e.target.value)} required />
+            <Input placeholder="예: 멤버A" value={name} onChange={(e) => setName(e.target.value)} required />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-700">예금주 (선택)</label>
             <Input
-              placeholder="예: 김태완"
+              placeholder="예: 멤버A"
               value={accountHolder}
               onChange={(e) => setAccountHolder(e.target.value)}
             />
